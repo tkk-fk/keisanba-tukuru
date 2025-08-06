@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>計算バー作成ツール</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    label {
+      margin: 0 10px;
+    }
+    #barContainer {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .bar {
+      width: 50px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid black;
+      font-size: 32px;
+      color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-button {
+      margin-top: 20px;
+      font-size: 1em;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>計算バー作成ツール</h1>
+  <div class="controls">
+    <label>最大数：<input type="number" id="maxNumber" value="20" min="1" max="100"></label>
+    <label>偶数色：<input type="color" id="evenColor" value="#FFFF00"></label>
+    <label>奇数色：<input type="color" id="oddColor" value="#CCEEFF"></label>
+    <label>バーの幅：<input type="number" id="barWidth" value="50" min="10"></label>
+    <label>バーの高さ：<input type="number" id="barHeight" value="100" min="10"></label>
+    <label>改行ルール：
+      <select id="lineBreakRule">
+        <option value="none">改行しない（1行）</option>
+        <option value="10">10個ごとに改行</option>
+        <option value="5">5個ごとに改行</option>
+      </select>
+    </label>
+    <button onclick="generateBar()">作成</button>
+  </div>
+  <div id="barContainer"></div>
+  <button class="print-button" onclick="window.print()">印刷</button>
+
+  <script>
+    function generateBar() {
+      const max = parseInt(document.getElementById('maxNumber').value);
+      const evenColor = document.getElementById('evenColor').value;
+      const oddColor = document.getElementById('oddColor').value;
+      const barWidth = parseInt(document.getElementById('barWidth').value);
+      const barHeight = parseInt(document.getElementById('barHeight').value);
+      const lineBreakRule = document.getElementById('lineBreakRule').value;
+      const container = document.getElementById('barContainer');
+
+      container.innerHTML = '';
+      container.style.flexWrap = 'wrap';
+      container.style.justifyContent = 'flex-start';
+
+      let rowDiv = document.createElement('div');
+      rowDiv.style.display = 'flex';
+      container.appendChild(rowDiv);
+
+      for (let i = 0; i <= max; i++) {
+        const div = document.createElement('div');
+        div.className = 'bar';
+        div.style.backgroundColor = i % 2 === 0 ? evenColor : oddColor;
+        div.style.width = `${barWidth}px`;
+        div.style.height = `${barHeight}px`;
+        div.textContent = i;
+        rowDiv.appendChild(div);
+
+        if (lineBreakRule !== 'none' && (i + 1) % parseInt(lineBreakRule) === 0 && i !== max) {
+          rowDiv = document.createElement('div');
+          rowDiv.style.display = 'flex';
+          container.appendChild(rowDiv);
+        }
+      }
+    }
+
+    window.onload = generateBar;
+  </script>
+</body>
+</html>
